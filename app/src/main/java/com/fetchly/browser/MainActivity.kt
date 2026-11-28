@@ -1,6 +1,6 @@
 package com.fetchly.browser
 
-import android.content.ColorStateList
+import android.content.res.ColorStateList
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
