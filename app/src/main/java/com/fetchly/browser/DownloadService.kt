@@ -7,12 +7,10 @@ import android.content.pm.ServiceInfo
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.os.PowerManager
 
 // Keeps downloads running when the app is in the background
 class DownloadService : Service() {
     private val h = Handler(Looper.getMainLooper())
-    private var wake: PowerManager.WakeLock? = null
 
     override fun onBind(i: Intent?): IBinder? = null
 
@@ -20,8 +18,6 @@ class DownloadService : Service() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(NotificationChannel("dl", "Downloads", NotificationManager.IMPORTANCE_LOW))
         startForeground(1, build("Starting download…", 0), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        if (wake == null) wake = (getSystemService(Context.POWER_SERVICE) as PowerManager)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fetchly:dl").apply { acquire(3 * 60 * 60 * 1000L) }
         h.removeCallbacksAndMessages(null)
         h.post(object : Runnable {
             override fun run() {
@@ -41,5 +37,5 @@ class DownloadService : Service() {
             .setContentText(text).setProgress(100, pct, false).setOngoing(true).setContentIntent(pi).build()
     }
 
-    override fun onDestroy() { h.removeCallbacksAndMessages(null); wake?.let { if (it.isHeld) it.release() }; super.onDestroy() }
+    override fun onDestroy() { h.removeCallbacksAndMessages(null); super.onDestroy() }
 }
