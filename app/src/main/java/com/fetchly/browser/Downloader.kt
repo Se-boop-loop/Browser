@@ -141,7 +141,7 @@ class Downloader(private val ctx: Context) {
                         while (!d.paused && !d.cancel) {
                             val n = src.read(buf)
                             if (n < 0) { if (!d.ranged) d.segEnd[i] = d.segPos[i] - 1; break }
-                            raf.write(buf, 0, n); d.segPos[i] += n; d.done.addAndGet(n.toLong())
+                            raf.write(buf, 0, n); d.segPos[i] += n.toLong(); d.done.addAndGet(n.toLong())
                             if (d.ranged && d.segPos[i] > d.segEnd[i]) break
                         }
                     }
